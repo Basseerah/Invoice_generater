@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoicely | Professional Invoice Generator</title>
+    <meta name="description"
+        content="A powerful, offline-first invoice generator built for speed and design excellence.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF & html2canvas for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="light-theme green-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <h1>Invoicely</h1>
+            </div>
+            <nav class="nav-links">
+                <button class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="create">
+                    <i data-lucide="plus-circle"></i>
+                    <span>Create New</span>
+                </button>
+                <button class="nav-item" data-view="all-invoices">
+                    <i data-lucide="list"></i>
+                    <span>All Invoices</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-btn">
+                    <i data-lucide="moon" id="theme-icon"></i>
+                    <span>Theme</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="user-profile">
+                    <div class="welcome-text">
+                        <span class="date" id="header-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- View Containers -->
+            <section id="dashboard-view" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Invoiced</h3>
+                            <p class="stat-value" id="total-amount">$0.00</p>
+                        </div>
+                        <div class="stat-icon purple">
+                            <i data-lucide="dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Invoices</h3>
+                            <p class="stat-value" id="total-count">0</p>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i data-lucide="file-spreadsheet"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Growth</h3>
+                            <p class="stat-value" id="growth-value">+0%</p>
+                        </div>
+                        <div class="stat-icon green">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-section" style="margin-top: 40px;">
+                    <div class="view-header">
+                        <h2>Recent Invoices</h2>
+                        <button class="btn btn-text" data-view="all-invoices">View All</button>
+                    </div>
+                    <div class="table-container card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-invoices-list">
+                                <!-- Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- All Invoices View -->
+            <section id="all-invoices-view" class="view-section">
+                <div class="view-header">
+                    <h2>Invoice History</h2>
+                    <div class="header-actions">
+                        <div class="search-bar">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="global-search" placeholder="Search client or ID...">
+                        </div>
+                        <button class="btn btn-secondary" onclick="window.print()">
+                            <i data-lucide="printer"></i> Print History
+                        </button>
+                        <button class="btn btn-primary" data-view="create">
+                            <i data-lucide="plus"></i> Create New
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client Name</th>
+                                <th>Invoice Date</th>
+                                <th>Grand Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-invoices-list">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                    <div id="no-invoices" class="empty-state hidden">
+                        <i data-lucide="folder-open"></i>
+                        <p>No invoices found. Let's create one!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create/Edit View -->
+            <section id="create-view" class="view-section">
+                <div class="view-header">
+                    <div class="header-left">
+                        <button class="btn btn-secondary icon-only" data-view="dashboard" title="Back">
+                            <i data-lucide="arrow-left"></i>
+                        </button>
+                        <h2 id="form-title">Create New Invoice</h2>
+                    </div>
+                    <div class="header-actions">
+                        <input type="file" id="import-json" accept=".json" class="hidden">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="document.getElementById('import-json').click()">
+                            <i data-lucide="upload"></i> Import JSON
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="previewAndPrint()">
+                            <i data-lucide="printer"></i> Preview & Print
+                        </button>
+                    </div>
+                </div>
+
+                <form id="invoice-form" class="invoice-form card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="client-name">Client Name</label>
+                            <input type="text" id="client-name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-email">Client Email</label>
+                            <input type="email" id="client-email" required placeholder="john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="currency">Currency</label>
+                            <select id="currency" required>
+                                <option value="USD">USD ($)</option>
+                                <option value="PKR">PKR (Rs.)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="INR">INR (₹)</option>
+                                <option value="AED">AED (د.إ)</option>
+                                <option value="JPY">JPY (¥)</option>
+                                <option value="CAD">CAD ($)</option>
+                                <option value="AUD">AUD ($)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="invoice-date">Invoice Date</label>
+                            <input type="date" id="invoice-date" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="client-address">Address</label>
+                            <textarea id="client-address" required placeholder="123 Main Street, NY"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="invoice-id">Invoice Number</label>
+                            <input type="text" id="invoice-id" readonly>
+                        </div>
+                    </div>
+
+                    <div class="items-section">
+                        <h3>Items</h3>
+                        <div id="items-list">
+                            <!-- Line Items Here -->
+                        </div>
+                        <button type="button" id="add-item-btn" class="btn btn-outline">
+                            <i data-lucide="plus"></i> Add Line Item
+                        </button>
+                    </div>
+
+                    <div class="summary-section">
+                        <div class="summary-grid">
+                            <div class="form-group">
+                                <label for="tax-rate">Tax (%)</label>
+                                <input type="number" id="tax-rate" value="10" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="discount">Discount (%)</label>
+                                <input type="number" id="discount" value="0" min="0" max="100">
+                            </div>
+                        </div>
+                        <div class="total-display">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span id="display-subtotal">$0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Tax Amount:</span>
+                                <span id="display-tax">$0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span>Discount:</span>
+                                <span id="display-discount">-$0.00</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span>Grand Total:</span>
+                                <span id="display-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="form-actions-bottom"
+                            style="margin-top: 32px; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary btn-lg"
+                                style="padding: 14px 40px; font-size: 1.1rem;">
+                                <i data-lucide="save"></i> Save Invoice
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </section>
+
+            <!-- Preview/Print View -->
+            <section id="preview-view" class="view-section">
+                <!-- This will be populated dynamically and styled for print -->
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="modal-container" class="modal-container hidden">
+        <div class="modal">
+            <h3 id="modal-title">Are you sure?</h3>
+            <p id="modal-message">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                <button class="btn btn-danger" id="modal-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
